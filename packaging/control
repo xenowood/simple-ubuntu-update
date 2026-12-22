@@ -1,0 +1,12 @@
+Package: simple-ubuntu-update
+Version: 1.0.0
+Section: admin
+Priority: optional
+Architecture: all
+Depends: python3 (>= 3.10), python3-gi, gir1.2-gtk-4.0, sudo | sudo-rs, apt
+Maintainer: xenowood <noreply@example.com>
+Homepage: https://github.com/xenowood/simple-ubuntu-update
+Description: Update, upgrade and clean up Ubuntu with one click
+ Runs apt update, apt upgrade and apt autoremove with sudo, installs the
+ packages that apt upgrade left behind, and shows every command and its
+ output in a built-in console.

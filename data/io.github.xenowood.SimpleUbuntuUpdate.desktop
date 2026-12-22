@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=Simple Ubuntu Update
+Comment=Update, upgrade and clean up Ubuntu with one click
+Exec=simple-ubuntu-update
+Icon=simple-ubuntu-update
+Terminal=false
+Categories=System;PackageManager;
+Keywords=apt;update;upgrade;autoremove;
+StartupNotify=true
+StartupWMClass=io.github.xenowood.SimpleUbuntuUpdate
