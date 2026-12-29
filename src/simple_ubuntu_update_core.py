@@ -2,9 +2,10 @@
 
 import os
 import re
+import shutil
 import subprocess
 
-__version__ = "1.0.0"
+__version__ = "1.1.0"
 APP_NAME = "Simple Ubuntu Update"
 APP_ID = "io.github.xenowood.SimpleUbuntuUpdate"
 ICON_NAME = "simple-ubuntu-update"
@@ -23,7 +24,7 @@ The above copyright notice and this permission notice shall be included in all c
 
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE."""
 
-STEPS = ("Update", "Upgrade", "Phased", "Autoremove")
+STEPS = ("Update", "Upgrade", "Phased", "Autoremove", "Snaps")
 REBOOT_FLAG = "/var/run/reboot-required"
 
 # Headings under which apt lists packages that "apt upgrade" left behind.
@@ -75,12 +76,20 @@ def parse_upgradable(output):
     return packages
 
 
+def parse_snap_updates(output):
+    """Snap names from "snap refresh --list". Without updates it prints no table to stdout."""
+    lines = output.splitlines()
+    if not lines or lines[0].split()[:2] != ["Name", "Version"]:
+        return []
+    return [line.split()[0] for line in lines[1:] if line.strip()]
+
+
 class AuthError(Exception):
     pass
 
 
 class Workflow:
-    """One run of update / upgrade / phased packages / autoremove.
+    """One run of update / upgrade / phased packages / autoremove / snap refresh.
 
     log(text, kind)     kind is "out", "cmd", "answer", "note" or "error"
     step(index, state)  state is "running", "waiting", "done", "skipped", "nothing" or "failed"
@@ -233,12 +242,12 @@ class Workflow:
             self.step(2, "nothing")
             if not automatic:
                 self.step(3, "skipped")
-                return self._summary("Your system is up to date.", problems)
+                return self._snaps_without_apt_upgrades(problems)
         else:
             if not automatic:
                 self.step(1, "waiting")
                 if not self.ask("upgrade", upgradable):
-                    for index in (1, 2, 3):
+                    for index in (1, 2, 3, 4):
                         self.step(index, "skipped")
                     return "Stopped before the upgrade. Nothing was installed."
             self.step(1, "running")
@@ -255,7 +264,33 @@ class Workflow:
         self.step(3, "done" if code == 0 else "failed")
         if code != 0:
             problems.append("autoremove")
+        self._refresh_snaps(problems)
         return self._summary("Finished.", problems)
+
+    def _snaps_without_apt_upgrades(self, problems):
+        """Step-by-step mode with nothing for apt to do: ask before refreshing snaps."""
+        snaps = parse_snap_updates(self.query(["snap", "refresh", "--list"])) \
+            if shutil.which("snap") else []
+        if not snaps:
+            self.step(4, "nothing")
+            return self._summary("Your system is up to date.", problems)
+        self.step(4, "waiting")
+        if not self.ask("snaps", snaps):
+            self.step(4, "skipped")
+            return self._summary("No apt upgrades. Snaps were not refreshed.", problems)
+        self._refresh_snaps(problems)
+        return self._summary("Finished.", problems)
+
+    def _refresh_snaps(self, problems):
+        if not shutil.which("snap"):
+            self.log("snap is not installed, so there is nothing to refresh.", "note")
+            self.step(4, "skipped")
+            return
+        self.step(4, "running")
+        code, _ = self.run("sudo snap refresh", ["snap", "refresh"])
+        self.step(4, "done" if code == 0 else "failed")
+        if code != 0:
+            problems.append("snap refresh")
 
     def _install_left_behind(self, apt, packages, automatic, problems):
         held = set(self.query(["apt-mark", "showhold"]).split())

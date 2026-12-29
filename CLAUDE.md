@@ -17,6 +17,7 @@ normal, a phased, a held and an orphaned package:
 - The step-by-step flow and the About window, driven by a script under Xvfb.
 - Start-up of the installed `.deb` on a headless Weston (Wayland) compositor.
 - Unit tests for the output parsers in `tests/`.
+- Step 5 (snaps) was run against a stand-in `snap` script, because snapd cannot run in the chroot.
 
 Not tested: a real GNOME desktop, real Ubuntu mirrors, clicking by hand, declining the dialogs, closing the
 window during a run, a config file conflict and the "Restart required" message.

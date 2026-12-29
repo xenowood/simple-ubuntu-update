@@ -176,7 +176,7 @@ class MainWindow(Gtk.ApplicationWindow):
 
         actions = Gtk.Box(spacing=12, homogeneous=True)
         self.auto_button = self._card("Update everything",
-                                      "One click: update, upgrade, phased, autoremove", True)
+                                      "One click: update, upgrade, phased, autoremove, snaps", True)
         self.step_button = self._card("Check for updates",
                                       "Step by step: asks before installing", False)
         self.auto_button.connect("clicked", lambda *_: self._ask_password(True))
@@ -367,6 +367,10 @@ class MainWindow(Gtk.ApplicationWindow):
         if kind == "upgrade":
             title, ok, cancel = "Upgrades are available", "Upgrade", "Not now"
             text = f"{count} {noun} can be upgraded. Run sudo apt upgrade now?"
+        elif kind == "snaps":
+            title, ok, cancel = "Snap updates are available", "Refresh", "Not now"
+            noun = "snap" if count == 1 else "snaps"
+            text = f"apt is up to date, but {count} {noun} can be updated. Run sudo snap refresh now?"
         else:
             title, ok, cancel = "Install held back packages?", "Install", "Skip"
             text = (f"apt upgrade left {count} {noun} behind, for example because Ubuntu is still "

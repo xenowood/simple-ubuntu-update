@@ -11,8 +11,8 @@ A small GTK 4 app for Ubuntu 26.04 (Wayland) that updates your system and shows 
 
 | Button | Behaviour |
 |--------|-----------|
-| **Update everything** | Asks for your password once, then runs update, upgrade, installs what upgrade left behind, and autoremove. No further questions. |
-| **Check for updates** | Runs update. If there are upgrades it asks before `apt upgrade`, asks again before installing held back packages, then runs autoremove. **Not now** stops the run without installing anything. |
+| **Update everything** | Asks for your password once, then runs update, upgrade, installs what upgrade left behind, autoremove and snap refresh. No further questions. |
+| **Check for updates** | Runs update. If there are upgrades it asks before `apt upgrade`, asks again before installing held back packages, then runs autoremove and snap refresh. If apt has nothing to upgrade but snaps do, it asks before `snap refresh`. **Not now** stops the run without installing anything. |
 
 The commands:
 
@@ -21,6 +21,7 @@ sudo apt update
 sudo apt upgrade                          # answered "y"
 sudo apt install --only-upgrade <pkgs>    # only if apt left packages behind
 sudo apt autoremove                       # answered "Y"
+sudo snap refresh                         # skipped if snap is not installed
 ```
 
 ## Packages left behind
@@ -47,7 +48,7 @@ The app reads the lists under `Not upgrading yet due to phasing:` and `Not upgra
 ## Install
 
 ```bash
-sudo apt install ./simple-ubuntu-update_1.0.0_all.deb
+sudo apt install ./simple-ubuntu-update_1.1.0_all.deb
 ```
 
 Start **Simple Ubuntu Update** from the app grid, or run `simple-ubuntu-update`.

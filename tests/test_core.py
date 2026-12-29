@@ -47,6 +47,12 @@ class ParseTests(unittest.TestCase):
         text = "Listing...\ncurl/resolute 8.1 amd64 [upgradable from: 8.0]\n"
         self.assertEqual(core.parse_upgradable(text), ["curl"])
 
+    def test_snap_updates(self):
+        table = "Name     Version  Rev   Size\nfirefox  140.0    6000  250MB\n"
+        self.assertEqual(core.parse_snap_updates(table), ["firefox"])
+        self.assertEqual(core.parse_snap_updates(""), [])
+        self.assertEqual(core.parse_snap_updates("All snaps up to date.\n"), [])
+
 
 if __name__ == "__main__":
     unittest.main()
